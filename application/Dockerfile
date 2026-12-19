@@ -1,5 +1,5 @@
 
-FROM python:3.12-slim
+FROM python:3.12-alpine
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
@@ -9,14 +9,11 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /app
 
 # Apply available OS security updates
-RUN apt-get update \
-    && apt-get upgrade -y \
-    && apt-get clean \
-    && rm -rf /var/lib/apt/lists/*
+RUN apk upgrade --no-cache
 
 # Create non-root application user
-RUN groupadd --gid 10001 appgroup \
-    && useradd --uid 10001 --gid appgroup --no-create-home appuser
+RUN addgroup -g 10001 appgroup \
+    && adduser -D -H -u 10001 -G appgroup appuser
 
 COPY requirements.txt .
 
