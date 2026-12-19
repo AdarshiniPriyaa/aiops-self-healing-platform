@@ -1,0 +1,79 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: aiops-alert-rules
+  namespace: monitoring
+  labels:
+    release: monitoring
+spec:
+  groups:
+    - name: aiops.application.rules
+      interval: 15s
+      rules:
+        - alert: HighErrorRate
+          expr: |
+            (
+              100 *
+              (
+                sum(rate(http_requests_total{
+                  namespace="aiops",
+                  service="aiops-task-api",
+                  status=~"5..",
+                  exported_endpoint!~"/health|/ready|/metrics"
+                }[2m])) or vector(0)
+              )
+              /
+              sum(rate(http_requests_total{
+                namespace="aiops",
+                service="aiops-task-api",
+                exported_endpoint!~"/health|/ready|/metrics"
+              }[2m]))
+            ) > 5
+            and
+            sum(increase(http_requests_total{
+              namespace="aiops",
+              service="aiops-task-api",
+              exported_endpoint!~"/health|/ready|/metrics"
+            }[2m])) >= 10
+          for: 30s
+          labels:
+            severity: critical
+            application: aiops-task-api
+          annotations:
+            summary: "High application error rate"
+            description: "HTTP 5xx error rate exceeds 5%."
+
+        - alert: HighResponseLatency
+          expr: |
+            histogram_quantile(
+              0.95,
+              sum by (le) (
+                rate(http_request_duration_seconds_bucket{
+                  namespace="aiops",
+                  service="aiops-task-api",
+                  exported_endpoint!~"/health|/ready|/metrics"
+                }[2m])
+              )
+            ) > 2
+          for: 30s
+          labels:
+            severity: warning
+            application: aiops-task-api
+          annotations:
+            summary: "High application response latency"
+            description: "P95 response latency exceeds 2 seconds."
+
+        - alert: PodCrashLooping
+          expr: |
+            kube_pod_container_status_waiting_reason{
+              namespace="aiops",
+              container="task-api",
+              reason="CrashLoopBackOff"
+            } == 1
+          for: 30s
+          labels:
+            severity: critical
+            application: aiops-task-api
+          annotations:
+            summary: "Application container is crash looping"
+            description: "Pod {{ $labels.pod }} is in CrashLoopBackOff."
