@@ -1,0 +1,12 @@
+2026-12-19 12:36:04,966 INFO Incident received | alert=PodCrashLooping | status=firing | severity=critical | pod=aiops-task-api-6c9d84bb7b-bwq96 | description=Pod aiops-task-api-6c9d84bb7b-bwq96 is in CrashLoopBackOff.
+2026-12-19 12:36:04,976 INFO AI diagnosis started | pod=aiops-task-api-6c9d84bb7b-bwq96
+2026-12-19 12:36:06,660 INFO AI diagnosis completed | pod=aiops-task-api-6c9d84bb7b-bwq96 | provider=google
+2026-12-19 12:36:06,661 INFO Incident diagnosis completed | pod=aiops-task-api-6c9d84bb7b-bwq96 | duration=1.69s
+2026-12-19 12:36:06,661 INFO Initiating remediation policy | pod=aiops-task-api-6c9d84bb7b-bwq96
+2026-12-19 12:36:06,663 INFO Remediation started | pod=aiops-task-api-6c9d84bb7b-bwq96
+2026-12-19 12:36:06,811 INFO Remediation policy approved | healthy_revision=9 | replicaset=aiops-task-api-84746769fd
+2026-12-19 12:36:06,839 INFO Configuration rollback executed | deployment=aiops-task-api | source_revision=9
+2026-12-19 12:36:09,905 INFO Recovery verified | deployment=aiops-task-api | ready_replicas=2/2
+2026-12-19 12:36:09,905 INFO Automated remediation completed | deployment=aiops-task-api | duration=3.24s
+2026-12-19 12:36:09,906 INFO Incident automatically resolved | pod=aiops-task-api-6c9d84bb7b-bwq96 | diagnosis_duration=1.69s | total_recovery_duration=4.93s
+2026-12-19 12:36:34,793 INFO Incident received | alert=PodCrashLooping | status=resolved | severity=critical | pod=aiops-task-api-6c9d84bb7b-bwq96 | description=Pod aiops-task-api-6c9d84bb7b-bwq96 is in CrashLoopBackOff.
