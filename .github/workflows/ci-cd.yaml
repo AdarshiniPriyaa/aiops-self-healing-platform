@@ -45,7 +45,7 @@ jobs:
 
       - name: Build Docker image
         run: |
-          docker build \
+          docker build --pull \
             -t $IMAGE_NAME:$GITHUB_SHA \
             application/
 
